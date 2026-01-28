@@ -9,7 +9,26 @@ use App\Http\Controllers\StorefrontController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\CustomerOrderController;
+use App\Http\Controllers\Auth\GoogleController;
+use App\Http\Controllers\MidtransController;
 use Illuminate\Support\Facades\Route;
+
+// =============================================
+// GOOGLE OAUTH ROUTES
+// =============================================
+Route::get('/auth/google', [GoogleController::class, 'redirectToGoogle'])->name('auth.google');
+Route::get('/auth/google/callback', [GoogleController::class, 'handleGoogleCallback'])->name('auth.google.callback');
+
+// =============================================
+// MIDTRANS PAYMENT ROUTES
+// =============================================
+Route::post('/midtrans/snap-token', [MidtransController::class, 'createSnapToken'])->name('midtrans.snap-token')->middleware('auth');
+Route::post('/midtrans/notification', [MidtransController::class, 'handleNotification'])->name('midtrans.notification');
+Route::get('/midtrans/status/{orderId}', [MidtransController::class, 'getStatus'])->name('midtrans.status')->middleware('auth');
+
+// Checkout callback routes
+Route::get('/checkout/failed/{order}', [CheckoutController::class, 'failed'])->name('checkout.failed')->middleware('auth');
+Route::get('/checkout/pending/{order}', [CheckoutController::class, 'pending'])->name('checkout.pending')->middleware('auth');
 
 // =============================================
 // STOREFRONT ROUTES (Public & Customer)
